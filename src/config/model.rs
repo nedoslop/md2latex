@@ -766,12 +766,33 @@ fn to_title_case(s: &str) -> String {
 fn to_sentence_case(s: &str) -> String {
     let lower = s.to_lowercase();
     let mut result = String::with_capacity(lower.len());
-    let mut first_alpha_done = false;
+    let mut capitalize_next = true;
+    let mut saw_sentence_end = false;
+
     for c in lower.chars() {
-        if !first_alpha_done && c.is_alphabetic() {
+        if c == '.' || c == '!' || c == '?' {
+            saw_sentence_end = true;
+            result.push(c);
+        } else if c.is_whitespace() {
+            if saw_sentence_end {
+                capitalize_next = true;
+                saw_sentence_end = false;
+            }
+            result.push(c);
+        } else if capitalize_next && c.is_alphabetic() {
             result.extend(c.to_uppercase());
-            first_alpha_done = true;
+            capitalize_next = false;
+            saw_sentence_end = false;
         } else {
+            if !c.is_alphabetic() && saw_sentence_end {
+                // Keep saw_sentence_end true across closing quotes/brackets if needed,
+                // or reset if it's part of a token like `v1.2`
+                if c.is_numeric() {
+                    saw_sentence_end = false;
+                }
+            } else {
+                saw_sentence_end = false;
+            }
             result.push(c);
         }
     }
