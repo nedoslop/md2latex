@@ -272,7 +272,60 @@ fn render_paragraph<'a>(
         });
         return Ok(());
     }
+
+    let children: Vec<_> = node.children().collect();
+
+    // Case 1: `#eq:name` on its own line immediately followed by `$$...$$` in the same paragraph
+    if children.len() >= 2 {
+        if let NodeValue::Text(t) = &children[0].data.borrow().value {
+            if let Some(after) = t.trim().strip_prefix("#eq:") {
+                let mut rest = children[1..].iter().peekable();
+                while let Some(c) = rest.peek() {
+                    if matches!(
+                        c.data.borrow().value,
+                        NodeValue::SoftBreak | NodeValue::LineBreak
+                    ) {
+                        rest.next();
+                    } else {
+                        break;
+                    }
+                }
+                let remaining: Vec<_> = rest.collect();
+                if remaining.len() == 1 {
+                    if let NodeValue::Math(m) = &remaining[0].data.borrow().value {
+                        if m.display_math {
+                            if let Some(prev) = state.pending_equation_label.take() {
+                                log::warn(&format!(
+                                    "equation label '{}' was not followed by display math",
+                                    prev
+                                ));
+                            }
+                            let name = after.split_whitespace().next().unwrap_or("").trim();
+                            let mut eq = String::from("\\begin{equation}\n");
+                            eq.push_str(m.literal.trim());
+                            if name.is_empty() {
+                                log::warn("empty `#eq:` label — ignoring");
+                            } else {
+                                eq.push_str(&format!("\n\\label{{eq:{}}}", name));
+                            }
+                            eq.push_str("\n\\end{equation}\n\n");
+                            out.push_str(&eq);
+                            return Ok(());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Case 2: standalone `#eq:name` paragraph (separated by a blank line)
     if let Some(after) = raw_text.strip_prefix("#eq:") {
+        if let Some(prev) = state.pending_equation_label.take() {
+            log::warn(&format!(
+                "equation label '{}' was not followed by display math",
+                prev
+            ));
+        }
         let name = after.split_whitespace().next().unwrap_or("").trim();
         if name.is_empty() {
             log::warn("empty `#eq:` label — ignoring");
@@ -281,7 +334,8 @@ fn render_paragraph<'a>(
         }
         return Ok(());
     }
-    let children: Vec<_> = node.children().collect();
+
+    // Case 3: standalone `$$...$$` paragraph
     if children.len() == 1 {
         if let NodeValue::Math(m) = &children[0].data.borrow().value {
             if m.display_math {
@@ -296,12 +350,14 @@ fn render_paragraph<'a>(
             }
         }
     }
+
     if let Some(lbl) = state.pending_equation_label.take() {
         log::warn(&format!(
             "equation label '{}' was not followed by display math",
             lbl
         ));
     }
+
     let mut has_image = false;
     let mut has_text = false;
     for child in node.children() {
