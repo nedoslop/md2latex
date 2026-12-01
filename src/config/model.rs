@@ -755,7 +755,7 @@ fn to_title_case(s: &str) -> String {
         .map(|w| {
             let mut c = w.chars();
             match c.next() {
-                Some(f) => f.to_uppercase().collect::<String>() + c.as_str(),
+                Some(f) => f.to_uppercase().collect::<String>() + &c.as_str().to_lowercase(),
                 None => String::new(),
             }
         })
