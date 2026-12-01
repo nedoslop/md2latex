@@ -1,4 +1,4 @@
-\documentclass[{{- font_size | trim -}},a4paper]{extarticle}
+\documentclass[{{- font_size | trim -}},a4paper,fleqn]{extarticle}
 
 % ========== Geometry ==========
 \usepackage[
@@ -50,6 +50,7 @@
 {% endif %}
 \usepackage{indentfirst}
 \setlength{\parindent}{ {{- paragraph_indent | trim -}} }
+\setlength{\mathindent}{\parindent}  % формулы с абзацного отступа (СТО СФУ 7.6.1), не по центру
 \setlength{\parskip}{0pt}
 
 % ========== Graphics, tables, formulas ==========
