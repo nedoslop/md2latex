@@ -178,18 +178,23 @@ fn is_appendix_heading(text: &str, cfg: &Config) -> bool {
 }
 
 fn render_structural_heading(text: &str, out: &mut String, cfg: &Config) -> Result<()> {
+    // На странице — как в профиле (для СФУ — КАПС)
     let display = cfg.style.structural_heading_case_mode().apply(text.trim());
+    // В содержании — в нормальном регистре (для СФУ sentence → «Введение», «Заключение»)
+    let toc_display = cfg.style.heading_case_mode().apply(text.trim());
+
     if cfg.style.main_part_silent
         && display.trim().to_uppercase() == cfg.style.main_part_heading.trim().to_uppercase()
     {
         return Ok(());
     }
+
     out.push_str(&format!(
         "\\phantomsection\n\
          \\addcontentsline{{toc}}{{section}}{{{}}}\n\
          {{\\centering\\setlength{{\\parindent}}{{0pt}}\\textbf{{{}}}\\par}}\n\
          \\vspace{{\\baselineskip}}\n\n",
-        escape_latex(&display),
+        escape_latex(&toc_display),
         escape_latex(&display)
     ));
     Ok(())
@@ -205,19 +210,26 @@ fn render_appendix_heading(text: &str, out: &mut String, cfg: &Config) -> Result
     } else {
         trimmed
     };
+
     let mut parts = rest.splitn(2, char::is_whitespace);
     let letter = match parts.next() {
         Some(s) if !s.is_empty() => s.to_uppercase(),
         _ => cfg.style.appendix_default_letter.to_uppercase(),
     };
     let title = parts.next().unwrap_or("").trim();
+
+    // На странице — как в профиле (upper для СФУ)
     let app_label = format!("{} {}", cfg.style.appendix_prefix, letter);
+    // В содержании — Title case («Приложение А»)
+    let toc_prefix = CaseMode::Title.apply(cfg.style.appendix_prefix.trim());
+    let toc_label = format!("{} {}", toc_prefix, letter);
     let toc_entry = if title.is_empty() {
-        app_label.clone()
+        toc_label.clone()
     } else {
-        let t = cfg.style.structural_heading_case_mode().apply(title);
-        format!("{} {}", app_label, t)
+        let t = cfg.style.subsection_case_mode().apply(title);
+        format!("{} {}", toc_label, t)
     };
+
     let listing_reset = if cfg.code.enabled && !cfg.code.engine.eq_ignore_ascii_case("minted") {
         format!(
             "\\setcounter{{lstlisting}}{{0}}\n\
@@ -227,9 +239,11 @@ fn render_appendix_heading(text: &str, out: &mut String, cfg: &Config) -> Result
     } else {
         String::new()
     };
+
     out.push_str(&format!(
         "\\clearpage\n\
          \\phantomsection\n\
+         \\label{{app:{}}}\n\
          \\addcontentsline{{toc}}{{section}}{{{}}}\n\
          \\setcounter{{figure}}{{0}}\n\
          \\setcounter{{table}}{{0}}\n\
@@ -241,17 +255,15 @@ fn render_appendix_heading(text: &str, out: &mut String, cfg: &Config) -> Result
          \\renewcommand{{\\theequation}}{{{}.\\arabic{{equation}}}}\n\
          \\renewcommand{{\\thesubsection}}{{{}.\\arabic{{subsection}}}}\n\
          \\renewcommand{{\\thesubsubsection}}{{{}.\\arabic{{subsection}}.\\arabic{{subsubsection}}}}\n\
-         {}\
+         {}\n\
          {{\\centering\\setlength{{\\parindent}}{{0pt}}\\textbf{{{}}}\\par}}\n",
+        letter,
         escape_latex(&toc_entry),
-        letter,
-        letter,
-        letter,
-        letter,
-        letter,
+        letter, letter, letter, letter, letter,
         listing_reset,
         escape_latex(&app_label)
     ));
+
     if !title.is_empty() {
         let t = cfg.style.subsection_case_mode().apply(title);
         out.push_str(&format!(

@@ -336,15 +336,20 @@ fn render_paragraph<'a>(
     }
 
     // Case 3: standalone `$$...$$` paragraph
+    // src/markdown/mod.rs, внутри render_paragraph
+
     if children.len() == 1 {
         if let NodeValue::Math(m) = &children[0].data.borrow().value {
             if m.display_math {
-                let mut eq = String::from("\\begin{equation}\n");
+                // Сдвигаем формулу на абзацный отступ (7.6.1 СТУ)
+                let mut eq = String::from("{\\setlength{\\mathindent}{");
+                eq.push_str(&cfg.style.paragraph_indent);
+                eq.push_str("}\\begin{equation}\n");
                 eq.push_str(m.literal.trim());
                 if let Some(lbl) = state.pending_equation_label.take() {
                     eq.push_str(&format!("\n\\label{{{}}}", lbl));
                 }
-                eq.push_str("\n\\end{equation}\n\n");
+                eq.push_str("\n\\end{equation}}\n\n");
                 out.push_str(&eq);
                 return Ok(());
             }
