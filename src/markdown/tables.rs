@@ -434,7 +434,12 @@ pub(crate) fn render_table<'a>(
     }
     let ncols = raw_rows[0].len().max(1);
     let baseline = compute_baseline(&cfg.style.table_font_size);
-    let double_rule = format!("\\hhline{{|{}|}}", vec!["="; ncols].join("|"));
+
+    let empty_cells = vec![""; ncols].join(" & ");
+    let double_rule = format!(
+        "\\hline\n  {} \\\\[-\\dimexpr\\arraystretch\\ht\\strutbox+\\arraystretch\\dp\\strutbox-0.5pt\\relax]\n  \\hline",
+        empty_cells
+    );
 
     let (caption_latex, label_latex, breakable, new_page, widths) = match meta {
         Some(m) => (
@@ -519,10 +524,10 @@ pub(crate) fn render_table<'a>(
         let header = emit_header_row(&processed[0], &mults);
         out.push_str("  \\hline\n");
         out.push_str(&header);
-        out.push_str(&format!(" \\\\\n{}\n\\endfirsthead\n", double_rule));
+        out.push_str(&format!(" \\\\\n  {}\n\\endfirsthead\n", double_rule));
         out.push_str("  \\hline\n");
         out.push_str(&header);
-        out.push_str(&format!(" \\\\\n{}\n\\endhead\n", double_rule));
+        out.push_str(&format!(" \\\\\n  {}\n\\endhead\n", double_rule));
         out.push_str("  \\endfoot\n");
         out.push_str("  \\endlastfoot\n");
         let mut tracker = HlineTracker::new(ncols);
