@@ -75,6 +75,53 @@ pub(crate) fn fill_title_context(ctx: &mut TeraContext, cfg: &Config) {
     ctx.insert("city", &escape_latex(&t.city));
 }
 
+pub(crate) fn fill_frame_context(ctx: &mut TeraContext, cfg: &Config) {
+    let f = &cfg.frame;
+    let t = &cfg.title;
+    let pick = |v: &str, fallback: &str| -> String {
+        if v.trim().is_empty() {
+            fallback.trim().to_string()
+        } else {
+            v.trim().to_string()
+        }
+    };
+    let student = if !t.student.trim().is_empty() {
+        t.student.clone()
+    } else {
+        t.students
+            .first()
+            .map(|s| s.name.clone())
+            .unwrap_or_default()
+    };
+    ctx.insert("frame_enabled", &f.enabled);
+    ctx.insert("frame_designation", &escape_latex(&f.designation));
+    ctx.insert("frame_product", &escape_latex(&pick(&f.product, &t.topic)));
+    ctx.insert("frame_document_name", &escape_latex(&f.document_name));
+    ctx.insert(
+        "frame_organization",
+        &escape_latex(&pick(&f.organization, &t.department)),
+    );
+    ctx.insert("frame_litera", &escape_latex(&f.litera));
+    ctx.insert("frame_mass", &escape_latex(&f.mass));
+    ctx.insert("frame_scale", &escape_latex(&f.scale));
+    ctx.insert(
+        "frame_developed_by",
+        &escape_latex(&pick(&f.developed_by, &student)),
+    );
+    ctx.insert(
+        "frame_checked_by",
+        &escape_latex(&pick(&f.checked_by, &t.supervisor)),
+    );
+    ctx.insert("frame_tech_checked_by", &escape_latex(&f.tech_checked_by));
+    ctx.insert("frame_norm_checked_by", &escape_latex(&f.norm_checked_by));
+    ctx.insert("frame_approved_by", &escape_latex(&f.approved_by));
+    ctx.insert(
+        "frame_sheets",
+        &f.sheets.as_deref().map(escape_latex).unwrap_or_default(),
+    );
+    ctx.insert("frame_first_page", &f.first_page.max(2));
+}
+
 /// Escapes `value` (unless it is empty and `fill` is true — then a
 /// signature rule is emitted instead).
 fn fill_or_blank(value: &str, fill: bool) -> String {

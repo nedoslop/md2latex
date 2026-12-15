@@ -30,9 +30,20 @@ base = "base.tex.tera"
 [doc_types]
 course_work = "course_work.tex.tera"
 practice_work = "practice_work.tex.tera"
+course_project = "course_project.tex.tera"
 # diploma    = "diploma.tex.tera"
 # practice   = "practice.tex.tera"
 # essay      = "essay.tex.tera"
+
+# ── Пояснительная записка: рамка и основная надпись (СТУ 7.1.3) ─────────
+# Включается per-document: [frame] enabled = true во frontmatter.
+# kind = "eskd" → frame_eskd.tex.tera (ГОСТ 2.104: формы 1/3 по прил. С).
+[frame]
+enabled       = false
+kind          = "eskd"
+document_name = "Пояснительная записка"
+# Обозначение (графа 2, раздел 9 СТУ), например:
+# designation = "КП–09.03.01–2026 ПЗ"
 
 # ── Style defaults ──────────────────────────────────────────────────────
 [style]

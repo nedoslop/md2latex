@@ -440,12 +440,24 @@
 \makeatother
 {% endraw %}
 
+{% if frame_enabled %}
+{{ frame_preamble }}
+{% endif %}
+
 \begin{document}
 
 {{ title_page }}
 
 \setcounter{page}{2}
 \clearpage
+
+{% if frame_enabled %}
+% СТУ 7.1.3: текст ПЗ — 5 мм от рамки по горизонтали и 15 мм по вертикали;
+% сверху +15 мм под форму 2а; первый лист укорочен под форму 1 (55 мм + зазор).
+\newgeometry{left=25mm,right=10mm,top=25mm,bottom=20mm}
+\enlargethispage{-\gostfirstshrink}
+{% endif %}
+
 {% raw %}
 {
   \renewcommand{\numberline}[1]{#1\ }

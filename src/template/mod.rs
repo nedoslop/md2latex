@@ -133,6 +133,26 @@ pub fn render_document(cfg: &Config, body: &str) -> Result<String> {
     // Author for PDF metadata (already escaped).
     ctx.insert("student_author", &context::collect_author(&cfg.title));
 
+    // Рамка ПЗ: отдельный шаблон frame_<kind>.tex.tera из директории профиля.
+    context::fill_frame_context(&mut ctx, cfg);
+    if cfg.frame.enabled {
+        if cfg.frame.kind.contains('/')
+            || cfg.frame.kind.contains('\\')
+            || cfg.frame.kind.contains("..")
+        {
+            anyhow::bail!("invalid frame.kind: '{}'", cfg.frame.kind);
+        }
+        let frame_file = format!("frame_{}.tex.tera", cfg.frame.kind);
+        let frame_path = cfg.templates.dir_path().join(&frame_file);
+        let frame_content = fs::read_to_string(&frame_path)
+            .with_context(|| format!("failed to read template: {}", frame_path.display()))?;
+        tera.add_raw_template("frame.tex.tera", &frame_content)?;
+        let frame_preamble = tera
+            .render("frame.tex.tera", &ctx)
+            .with_context(|| format!("failed to render {}", frame_file))?;
+        ctx.insert("frame_preamble", &frame_preamble);
+    }
+
     tera.render("base.tex.tera", &ctx)
         .context("failed to render base.tex.tera")
 }

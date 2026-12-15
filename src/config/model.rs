@@ -91,6 +91,9 @@ pub struct Config {
     /// PlantUML rendering settings.
     #[serde(default)]
     pub plantuml: PlantUmlConfig,
+    /// Рамка и основная надпись пояснительной записки (СТУ 7.1.3).
+    #[serde(default)]
+    pub frame: Frame,
     #[serde(default = "default_extra")]
     pub extra: toml::Value,
 }
@@ -262,6 +265,61 @@ impl Default for Code {
             font_size: default_code_font_size(),
             line_numbers: false,
             frame: true,
+        }
+    }
+}
+
+// ── Пояснительная записка: рамка + основная надпись ─────────────────────
+#[derive(Debug, Deserialize)]
+#[serde(default)]
+pub struct Frame {
+    /// Выключено по умолчанию — обычные документы не меняются.
+    pub enabled: bool,
+    /// Схема штампа: "eskd" → frame_eskd.tex.tera (ГОСТ 2.104,
+    /// формы 1 и 3 по прил. С СТУ). Другая схема = свой файл шаблона.
+    pub kind: String,
+    /// Графа 2: обозначение по разделу 9 СТУ, напр. "КП–09.03.01–2026 ПЗ".
+    pub designation: String,
+    /// Графа 1 (верх): наименование изделия/тема. Пусто → title.topic.
+    pub product: String,
+    /// Графа 1 (низ): наименование документа ("Пояснительная записка").
+    pub document_name: String,
+    /// Нижняя правая графа: кафедра/группа. Пусто → title.department.
+    pub organization: String,
+    pub litera: String,
+    pub mass: String,
+    pub scale: String,
+    /// Строки подписей. Пусто → студент / руководитель из [title].
+    pub developed_by: String,
+    pub checked_by: String,
+    pub tech_checked_by: String,
+    pub norm_checked_by: String,
+    pub approved_by: String,
+    /// "Листов": пусто → автоматически по \pageref*{LastPage}.
+    pub sheets: Option<String>,
+    /// Первый лист с рамкой (титул = 1, без рамки).
+    pub first_page: u32,
+}
+
+impl Default for Frame {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            kind: "eskd".into(),
+            designation: String::new(),
+            product: String::new(),
+            document_name: String::new(),
+            organization: String::new(),
+            litera: String::new(),
+            mass: String::new(),
+            scale: String::new(),
+            developed_by: String::new(),
+            checked_by: String::new(),
+            tech_checked_by: String::new(),
+            norm_checked_by: String::new(),
+            approved_by: String::new(),
+            sheets: None,
+            first_page: 2,
         }
     }
 }
