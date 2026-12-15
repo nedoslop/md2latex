@@ -104,10 +104,10 @@
           % Графа 2 — обозначение, одна клетка 110x15.
           \node[gosttext,align=center,text width=106mm,
                 font=\fontsize{12pt}{14pt}\selectfont] at (120,7.5) {\gost@designation};
-          % Правая колонка 10 мм: только графа 7 (Лист + номер). Графы 8 здесь нет.
-          \draw[gostthin] (175,10) -- (185,10);
-          \node[gosttext] at (180,12.5) {Лист};
-          \node[gosttext] at (180,5) {\thepage};
+          % Правая колонка 10 мм: 7 мм заголовок + 8 мм номер (размеры прил. С).
+          \draw[gostthin] (175,8) -- (185,8);
+          \node[gosttext] at (180,11.5) {Лист};
+          \node[gosttext] at (180,4) {\thepage};
         \end{scope}
       \fi
       \end{pgfinterruptboundingbox}
