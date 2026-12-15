@@ -87,11 +87,12 @@
           \node[gosttext,align=center,text width=48mm] at (160,7.5) {\gost@org};
         \end{scope}
       \else
-        % ===== Форма 3 (185x15), внизу (прил. С) =====
+        % ===== Форма 3 (185x15), последующие листы, внизу =====
         \begin{scope}[shift={(20,5)}]
           \draw[gostthick] (0,0) rectangle (185,15);
           \draw[gostthick] (65,0) -- (65,15);
           \draw[gostthick] (175,0) -- (175,15);
+          % Таблица изменений: 2 пустые строки + заголовок внизу.
           \foreach \x in {7,17,40,55} \draw[gostthin] (\x,0) -- (\x,15);
           \draw[gostthin] (0,5) -- (65,5);
           \draw[gostthin] (0,10) -- (65,10);
@@ -100,13 +101,13 @@
           \node[gosttext] at (28.5,2.5) {№ докум.};
           \node[gosttext] at (47.5,2.5) {Подп.};
           \node[gosttext] at (60,2.5) {Дата};
-          \draw[gostthin] (175,5) -- (185,5);
-          \draw[gostthin] (175,10) -- (185,10);
-          \node[gosttext] at (180,12.5) {Лист};
-          \node[gosttext] at (180,7.5) {\thepage};
-          \node[gosttext,font=\fontsize{6.5pt}{8pt}\selectfont] at (180,2.5) {Листов \gost@sheets};
+          % Графа 2 — обозначение, одна клетка 110x15.
           \node[gosttext,align=center,text width=106mm,
                 font=\fontsize{12pt}{14pt}\selectfont] at (120,7.5) {\gost@designation};
+          % Правая колонка 10 мм: только графа 7 (Лист + номер). Графы 8 здесь нет.
+          \draw[gostthin] (175,10) -- (185,10);
+          \node[gosttext] at (180,12.5) {Лист};
+          \node[gosttext] at (180,5) {\thepage};
         \end{scope}
       \fi
       \end{pgfinterruptboundingbox}
