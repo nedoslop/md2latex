@@ -1,6 +1,7 @@
 //! Template context helpers.
 
 use crate::config::{Config, Student};
+use crate::log;
 use crate::markdown::escape_latex;
 use tera::Context as TeraContext;
 
@@ -85,14 +86,6 @@ pub(crate) fn fill_frame_context(ctx: &mut TeraContext, cfg: &Config) {
             v.trim().to_string()
         }
     };
-    let student = if !t.student.trim().is_empty() {
-        t.student.clone()
-    } else {
-        t.students
-            .first()
-            .map(|s| s.name.clone())
-            .unwrap_or_default()
-    };
     ctx.insert("frame_enabled", &f.enabled);
     ctx.insert("frame_designation", &escape_latex(&f.designation));
     ctx.insert("frame_product", &escape_latex(&pick(&f.product, &t.topic)));
@@ -104,10 +97,32 @@ pub(crate) fn fill_frame_context(ctx: &mut TeraContext, cfg: &Config) {
     ctx.insert("frame_litera", &escape_latex(&f.litera));
     ctx.insert("frame_mass", &escape_latex(&f.mass));
     ctx.insert("frame_scale", &escape_latex(&f.scale));
-    ctx.insert(
-        "frame_developed_by",
-        &escape_latex(&pick(&f.developed_by, &student)),
-    );
+    // Исполнители: первый — в строку «Разраб.», второй — в свободную строку.
+    let mut developers: Vec<String> = if !f.developers.is_empty() {
+        f.developers.iter().map(|s| s.trim().to_string()).collect()
+    } else if !t.students.is_empty() {
+        t.students
+            .iter()
+            .map(|s| s.name.trim().to_string())
+            .collect()
+    } else {
+        vec![t.student.trim().to_string()]
+    };
+    developers.retain(|s| !s.is_empty());
+    if developers.len() > 2 {
+        log::warn(&format!(
+            "frame: form 1 accommodates 2 developers, got {} — only the first two are printed",
+            developers.len()
+        ));
+    }
+    let dev1 = if !f.developed_by.trim().is_empty() {
+        f.developed_by.trim().to_string()
+    } else {
+        developers.first().cloned().unwrap_or_default()
+    };
+    let dev2 = developers.get(1).cloned().unwrap_or_default();
+    ctx.insert("frame_developed_by", &escape_latex(&dev1));
+    ctx.insert("frame_developed2_by", &escape_latex(&dev2));
     ctx.insert(
         "frame_checked_by",
         &escape_latex(&pick(&f.checked_by, &t.supervisor)),

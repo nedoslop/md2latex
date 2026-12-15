@@ -291,6 +291,9 @@ pub struct Frame {
     pub scale: String,
     /// Строки подписей. Пусто → студент / руководитель из [title].
     pub developed_by: String,
+    /// Исполнители (графа 10 «Разраб.»). Пусто → title.students / title.student.
+    /// Форма 1 вмещает двоих: строка «Разраб.» + свободная строка.
+    pub developers: Vec<String>,
     pub checked_by: String,
     pub tech_checked_by: String,
     pub norm_checked_by: String,
@@ -314,6 +317,7 @@ impl Default for Frame {
             mass: String::new(),
             scale: String::new(),
             developed_by: String::new(),
+            developers: Vec::new(),
             checked_by: String::new(),
             tech_checked_by: String::new(),
             norm_checked_by: String::new(),

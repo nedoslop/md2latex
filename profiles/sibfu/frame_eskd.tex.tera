@@ -22,6 +22,8 @@
 \def\gost@mass{ {{- frame_mass -}} }
 \def\gost@scale{ {{- frame_scale -}} }
 \def\gost@developed{ {{- frame_developed_by -}} }
+\def\gost@developedII{ {{- frame_developed2_by -}} }
+{% if frame_developed2_by | trim != "" %}\def\gost@devIIrole{Разраб.}{% else %}\def\gost@devIIrole{}{% endif %}
 \def\gost@checked{ {{- frame_checked_by -}} }
 \def\gost@techchecked{ {{- frame_tech_checked_by -}} }
 \def\gost@normchecked{ {{- frame_norm_checked_by -}} }
@@ -61,6 +63,8 @@
           \node[gosttext,anchor=west] at (1,7.5) {Н. контр.};
           \node[gosttext,anchor=west] at (1,2.5) {Утв.};
           \node[gosttext,anchor=west] at (18,22.5) {\gost@developed};
+          \node[gosttext,anchor=west] at (1,12.5) {\gost@devIIrole};
+          \node[gosttext,anchor=west] at (18,12.5) {\gost@developedII};
           \node[gosttext,anchor=west] at (18,17.5) {\gost@checked};
           \node[gosttext,anchor=west] at (18,7.5) {\gost@normchecked};
           \node[gosttext,anchor=west] at (18,2.5) {\gost@approved};
