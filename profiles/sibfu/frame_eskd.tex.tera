@@ -43,32 +43,36 @@
         % ===== Форма 1 (185x40), текстовый документ, внизу =====
         \begin{scope}[shift={(20,5)}]
           \draw[gostthick] (0,0) rectangle (185,40);
-          % Таблица изменений на всю высоту; заголовок на 3-й строке сверху.
-          \foreach \x in {7,17,40,55} \draw[gostthin] (\x,0) -- (\x,40);
+          \draw[gostthick] (65,0) -- (65,40);
+          % Левый блок 65 мм: 8 строк по 5 мм на всю высоту.
           \foreach \y in {5,10,15,20,25,30,35} \draw[gostthin] (0,\y) -- (65,\y);
+          \foreach \x in {17,40,55} \draw[gostthin] (\x,0) -- (\x,40);
+          % x=7 только в зоне изменений: ниже графа 10 объединяет 7+10=17 мм.
+          \draw[gostthin] (7,25) -- (7,40);
+          % Заголовок таблицы изменений — 3-я строка сверху.
           \node[gosttext] at (3.5,27.5) {Изм.};
           \node[gosttext] at (12,27.5) {Лист};
           \node[gosttext] at (28.5,27.5) {№ докум.};
           \node[gosttext] at (47.5,27.5) {Подп.};
           \node[gosttext] at (60,27.5) {Дата};
+          % Графы 10–13 в тех же колонках: 17 / 23 / 15 / 10.
+          \node[gosttext,anchor=west] at (1,22.5) {Разраб.};
+          \node[gosttext,anchor=west] at (1,17.5) {Пров.};
+          \node[gosttext,anchor=west] at (1,7.5) {Н. контр.};
+          \node[gosttext,anchor=west] at (1,2.5) {Утв.};
+          \node[gosttext,anchor=west] at (18,22.5) {\gost@developed};
+          \node[gosttext,anchor=west] at (18,17.5) {\gost@checked};
+          \node[gosttext,anchor=west] at (18,7.5) {\gost@normchecked};
+          \node[gosttext,anchor=west] at (18,2.5) {\gost@approved};
           % Верхняя полоса 120x15 — обозначение (графа 2).
           \draw[gostthick] (65,25) -- (185,25);
-          \draw[gostthick] (65,0) -- (65,40);
           \node[gosttext,align=center,text width=116mm,
                 font=\fontsize{12pt}{14pt}\selectfont] at (125,32.5) {\gost@designation};
-          % Блок подписей 70 мм: Разраб./Пров./пусто/Н.контр./Утв.
+          % Средняя клетка 70x25 — наименование темы (графа 1).
           \draw[gostthick] (135,0) -- (135,25);
-          \foreach \y in {5,10,15,20} \draw[gostthin] (65,\y) -- (135,\y);
-          \foreach \x in {85,115,125} \draw[gostthin] (\x,0) -- (\x,25);
-          \node[gosttext,anchor=west] at (66,22.5) {Разраб.};
-          \node[gosttext,anchor=west] at (66,17.5) {Пров.};
-          \node[gosttext,anchor=west] at (66,7.5) {Н. контр.};
-          \node[gosttext,anchor=west] at (66,2.5) {Утв.};
-          \node[gosttext,anchor=west] at (86,22.5) {\gost@developed};
-          \node[gosttext,anchor=west] at (86,17.5) {\gost@checked};
-          \node[gosttext,anchor=west] at (86,7.5) {\gost@normchecked};
-          \node[gosttext,anchor=west] at (86,2.5) {\gost@approved};
-          % Правый блок 50 мм: Лит./Лист/Листов + кафедра.
+          \node[gosttext,align=center,text width=66mm,
+                font=\fontsize{12pt}{14pt}\selectfont] at (100,12.5) {\gost@product};
+          % Правый блок 50 мм: Лит.(15) / Лист(15) / Листов(20) + кафедра 15 мм.
           \draw[gostthin] (135,20) -- (185,20);
           \draw[gostthin] (135,15) -- (185,15);
           \draw[gostthin] (150,15) -- (150,25);
