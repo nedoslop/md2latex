@@ -35,6 +35,8 @@ files = [
     'src/plantuml.rs',
     'profiles/sibfu/base.tex.tera',
     'profiles/sibfu/course_work.tex.tera',
+    'profiles/sibfu/course_project.tex.tera',
+    'profiles/sibfu/frame_eskd.tex.tera',
     'profiles/sibfu/practice_work.tex.tera',
     'profiles/sibfu/profile.toml',
     'examples/input.md',

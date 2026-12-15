@@ -452,10 +452,11 @@
 \clearpage
 
 {% if frame_enabled %}
-% СТУ 7.1.3: текст ПЗ — 5 мм от рамки по горизонтали и 15 мм по вертикали;
-% сверху +15 мм под форму 2а; первый лист укорочен под форму 1 (55 мм + зазор).
-\newgeometry{left=25mm,right=10mm,top=25mm,bottom=20mm}
+% СТУ 7.1.3: 5 мм от рамки по горизонтали, 15 мм по вертикали (верх);
+% низ 25 мм = 5 рамка + 15 форма 3 + 5 зазор; первый лист -40 мм под форму 1.
+\newgeometry{left=25mm,right=10mm,top=20mm,bottom=25mm}
 \enlargethispage{-\gostfirstshrink}
+\pagestyle{empty}\thispagestyle{empty}
 {% endif %}
 
 {% raw %}
