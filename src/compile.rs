@@ -9,6 +9,26 @@ use std::process::Command;
 
 const XELATEX_HINT: &str = "xelatex not found. Please install TeX Live / MiKTeX.";
 const AUX_EXTS: &[&str] = &["aux", "toc", "lof", "lot", "out", "bbl", "bcf"];
+const DOC_STAMP: &str = ".md2latex-doc";
+
+/// Aux/toc/bbl state belongs to one specific source document. Reusing the
+/// output dir for another document (or state left by an older converter
+/// version) can abort pass 1 — e.g. `\pgfsyspdfmark` written by a framed
+/// build and read by a build that never loads pgf. Start such builds clean.
+fn reset_foreign_aux(dir: &Path, doc_id: &str) {
+    let stamp = dir.join(DOC_STAMP);
+    if fs::read_to_string(&stamp).ok().as_deref().map(str::trim) == Some(doc_id) {
+        return;
+    }
+    let had_state = dir.join("main.aux").is_file();
+    for ext in AUX_EXTS {
+        let _ = fs::remove_file(dir.join("main").with_extension(ext));
+    }
+    if had_state {
+        log::info("output dir reused for a different document — aux state cleared");
+    }
+    let _ = fs::write(&stamp, doc_id);
+}
 
 fn aux_snapshot(dir: &Path) -> Vec<Option<Vec<u8>>> {
     AUX_EXTS
@@ -17,8 +37,14 @@ fn aux_snapshot(dir: &Path) -> Vec<Option<Vec<u8>>> {
         .collect()
 }
 
-pub(crate) fn compile_pdf(tex_path: &Path, shell_escape: bool, verbose: bool) -> Result<()> {
+pub(crate) fn compile_pdf(
+    tex_path: &Path,
+    shell_escape: bool,
+    verbose: bool,
+    doc_id: &str,
+) -> Result<()> {
     let dir = tex_path.parent().unwrap();
+    reset_foreign_aux(dir, doc_id);
     let mut args: Vec<&str> = vec!["-interaction=nonstopmode", "-halt-on-error"];
     if shell_escape {
         args.push("-shell-escape");

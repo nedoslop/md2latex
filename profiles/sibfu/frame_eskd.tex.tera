@@ -30,12 +30,15 @@
 \makeatletter
 \AddToShipoutPictureBG{%
   \ifnum\value{page}<\gost@firstpage\else
-  \begin{tikzpicture}[remember picture,overlay,x=1mm,y=1mm,
-      gostthick/.style={line width=\gost@thick},
-      gostthin/.style={line width=\gost@thin},
-      gosttext/.style={inner sep=0pt,font=\fontsize{10pt}{12pt}\selectfont}]
-    \begin{scope}[shift={(current page.south west)}]
-      % Рамка: слева 20 мм, остальные 5 мм (ГОСТ 2.104).
+  \AtPageLowerLeft{%
+    \begin{tikzpicture}[x=1mm,y=1mm,baseline={(0,0)},
+        gostthick/.style={line width=\gost@thick},
+        gostthin/.style={line width=\gost@thin},
+        gosttext/.style={inner sep=0pt,font=\fontsize{10pt}{12pt}\selectfont}]
+      % Жёсткая привязка к листу: bbox = вся страница, ничего не пишется в aux.
+      \useasboundingbox (0,0) rectangle (210,297);
+      \begin{pgfinterruptboundingbox}
+      % Рамка: слева 20 мм, остальные 5 мм.
       \draw[gostthick] (20,5) rectangle (205,292);
       \ifnum\value{page}=\gost@firstpage
         % ===== Форма 1 (185x55), первый лист текста =====
@@ -43,10 +46,9 @@
           \draw[gostthick] (0,0) rectangle (185,55);
           \draw[gostthick] (0,30) -- (185,30);
           \draw[gostthick] (65,0) -- (65,30);
-          \draw[gostthick] (125,0) -- (125,30);
-          \draw[gostthick] (120,30) -- (120,55);
-          \draw[gostthick] (0,40) -- (120,40);
-          % Таблица изменений (графы 7/10/23/15/10 мм).
+          \draw[gostthick] (125,0) -- (125,55);
+          \draw[gostthick] (0,40) -- (125,40);
+          % Таблица изменений (7/10/23/15/10 мм).
           \foreach \x in {7,17,40,55} \draw[gostthin] (\x,0) -- (\x,30);
           \foreach \y in {5,10,15,20,25} \draw[gostthin] (0,\y) -- (65,\y);
           \node[gosttext] at (3.5,2.5) {Изм.};
@@ -88,43 +90,45 @@
           \node[gosttext] at (140,17.5) {\thepage};
           \node[gosttext] at (152.5,17.5) {Листов};
           \node[gosttext] at (172.5,17.5) {\gost@sheets};
-          % Организация (кафедра, группа).
+          % Графа 9: кафедра / группа.
           \node[gosttext,align=center,text width=58mm] at (155,7.5) {\gost@org};
-          % Наименование изделия / документа / обозначение (графы 1, 2).
-          \node[gosttext,align=center,text width=116mm,
-                font=\fontsize{12pt}{14pt}\selectfont] at (60,47.5) {\gost@product};
-          \node[gosttext,align=center,text width=116mm,
-                font=\fontsize{12pt}{14pt}\selectfont] at (60,35) {\gost@docname};
-          \node[gosttext,align=center,text width=62mm,
-                font=\fontsize{12pt}{14pt}\selectfont] at (152.5,42.5) {\gost@designation};
+          % Графы 1 и 2: тема / наименование документа / обозначение.
+          \node[gosttext,align=center,text width=121mm,
+                font=\fontsize{12pt}{14pt}\selectfont] at (62.5,47.5) {\gost@product};
+          \node[gosttext,align=center,text width=121mm,
+                font=\fontsize{12pt}{14pt}\selectfont] at (62.5,35) {\gost@docname};
+          \node[gosttext,align=center,text width=56mm,
+                font=\fontsize{12pt}{14pt}\selectfont] at (155,42.5) {\gost@designation};
         \end{scope}
       \else
         % ===== Форма 2а (185x15), последующие листы =====
         \begin{scope}[shift={(20,277)}]
           \draw[gostthick] (0,0) rectangle (185,15);
           \draw[gostthick] (65,0) -- (65,15);
-          \draw[gostthick] (160,0) -- (160,15);
+          \draw[gostthick] (160,5) -- (160,15);
           \foreach \x in {7,17,40,55} \draw[gostthin] (\x,0) -- (\x,15);
           \draw[gostthin] (0,10) -- (65,10);
           \draw[gostthin] (0,5) -- (65,5);
+          \draw[gostthin] (160,10) -- (185,10);
+          \draw[gostthin] (160,5) -- (185,5);
+          \draw[gostthin] (175,5) -- (175,15);
           \node[gosttext] at (3.5,12.5) {Изм.};
           \node[gosttext] at (12,12.5) {Лист};
           \node[gosttext] at (28.5,12.5) {№ докум.};
           \node[gosttext] at (47.5,12.5) {Подп.};
           \node[gosttext] at (60,12.5) {Дата};
-          \draw[gostthin] (160,10) -- (185,10);
-          \draw[gostthin] (160,5) -- (185,5);
-          \draw[gostthin] (175,5) -- (175,15);
           \node[gosttext] at (167.5,12.5) {Лист};
           \node[gosttext] at (180,12.5) {\thepage};
           \node[gosttext] at (167.5,7.5) {Листов};
           \node[gosttext] at (180,7.5) {\gost@sheets};
+          % Обозначение: нижняя полоса справа тоже принадлежит графе 2.
           \node[gosttext,align=center,text width=92mm,
                 font=\fontsize{12pt}{14pt}\selectfont] at (112.5,7.5) {\gost@designation};
         \end{scope}
       \fi
-    \end{scope}
-  \end{tikzpicture}%
+      \end{pgfinterruptboundingbox}
+    \end{tikzpicture}%
+  }%
   \fi
 }
 \makeatother

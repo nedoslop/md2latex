@@ -137,8 +137,12 @@ fn main() -> Result<()> {
 
     let pdf_time = if cfg.project.compile_pdf {
         let shell_escape = cfg.code.enabled && cfg.code.engine.eq_ignore_ascii_case("minted");
+        let doc_id = fs::canonicalize(&md_path)
+            .unwrap_or_else(|_| md_path.clone())
+            .to_string_lossy()
+            .into_owned();
         let t = Instant::now();
-        compile::compile_pdf(&tex_path, shell_escape, cli.verbose)?;
+        compile::compile_pdf(&tex_path, shell_escape, cli.verbose, &doc_id)?;
         Some(t.elapsed())
     } else {
         None
