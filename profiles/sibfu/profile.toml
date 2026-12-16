@@ -60,7 +60,7 @@ margin_bottom = "20mm"
 
 paragraph_indent = "12.5mm"
 line_spacing     = "onehalf"
-numbering        = "within_section"
+numbering        = "continuous"
 
 section_align     = "raggedright"
 section_bold      = true
