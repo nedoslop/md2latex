@@ -12,6 +12,9 @@ project:
   profile: sibfu # plain name → searched in ./profiles, <md_dir>/profiles, etc.
   doc_type: course_work # selects title template from profile.toml's [doc_types]
 
+toc:
+  max_depth: 2
+
 title:
   institute: "Институт космических и информационных технологий"
   department: "Кафедра систем искусственного интеллекта"

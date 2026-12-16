@@ -107,6 +107,7 @@ pub fn render_document(cfg: &Config, body: &str) -> Result<String> {
 
     // TOC
     ctx.insert("toc_clickable_dots", &cfg.toc.clickable_dots);
+    ctx.insert("toc_max_depth", &cfg.toc.max_depth);
 
     // Line breaking
     ctx.insert("lb_sloppy", &cfg.line_breaking.sloppy);

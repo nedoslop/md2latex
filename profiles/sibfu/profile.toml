@@ -138,6 +138,7 @@ bibliography_label = "\\arabic*."
 
 [toc]
 clickable_dots = true
+max_depth      = 3
 
 [line_breaking]
 sloppy           = true
