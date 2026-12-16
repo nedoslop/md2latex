@@ -15,6 +15,9 @@ project:
 toc:
   max_depth: 2
 
+style:
+  numbering: within_section
+
 title:
   institute: "Институт космических и информационных технологий"
   department: "Кафедра систем искусственного интеллекта"
