@@ -137,6 +137,7 @@ enumerate_label    = "\\arabic*)"
 bibliography_label = "\\arabic*."
 
 [toc]
+enabled        = true
 clickable_dots = true
 max_depth      = 3
 

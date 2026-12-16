@@ -754,6 +754,8 @@ impl Templates {
 #[derive(Debug, Deserialize)]
 pub struct Toc {
     #[serde(default = "default_true")]
+    pub enabled: bool,
+    #[serde(default = "default_true")]
     pub clickable_dots: bool,
     #[serde(default = "default_toc_max_depth")]
     pub max_depth: u8,
@@ -766,6 +768,7 @@ fn default_toc_max_depth() -> u8 {
 impl Default for Toc {
     fn default() -> Self {
         Self {
+            enabled: true,
             clickable_dots: true,
             max_depth: default_toc_max_depth(),
         }

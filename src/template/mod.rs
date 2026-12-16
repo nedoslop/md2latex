@@ -106,6 +106,7 @@ pub fn render_document(cfg: &Config, body: &str) -> Result<String> {
     ctx.insert("bibliography_label", &cfg.lists.bibliography_label);
 
     // TOC
+    ctx.insert("toc_enabled", &cfg.toc.enabled);
     ctx.insert("toc_clickable_dots", &cfg.toc.clickable_dots);
     ctx.insert("toc_max_depth", &cfg.toc.max_depth);
 

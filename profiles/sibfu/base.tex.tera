@@ -463,12 +463,15 @@
 \pagestyle{empty}\thispagestyle{empty}
 {% endif %}
 
+{% if toc_enabled %}
 {% raw %}
 {
   \renewcommand{\numberline}[1]{#1\ }
   \tableofcontents
 }
 {% endraw %}
+\clearpage
+{% endif %}
 \clearpage
 
 {{ body }}
