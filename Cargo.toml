@@ -30,7 +30,7 @@ image = { version = "0.25", default-features = false, features = [
     "ico",
     "tga"
 ] }
-printpdf = { version = "0.13", features = ["png", "jpeg"] }
+printpdf = { version = "0.14", features = ["png", "jpeg"] }
 serde_yaml_ng = "0.10"
 dotenvy = "0.15"
 console = "0.16"
