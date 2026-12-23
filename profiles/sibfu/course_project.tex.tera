@@ -54,7 +54,7 @@
 {\fontsize{10pt}{12pt}\selectfont {{ topic_label }}\par}
 \end{center}
 
-\vspace{1.8cm}
+\vfill
 
 \noindent
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c @{}}
