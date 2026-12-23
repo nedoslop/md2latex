@@ -134,7 +134,7 @@ app = "\\ref"
 [lists]
 itemize_label      = "-"
 enumerate_label    = "\\arabic*)"
-bibliography_label = "\\arabic*."
+bibliography_label = "\\arabic*"
 
 [toc]
 enabled        = true

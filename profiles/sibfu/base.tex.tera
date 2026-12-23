@@ -297,7 +297,14 @@
   {\hspace*{ {{- paragraph_indent | trim -}} }\thesubsubsection}
   {0.35em}
   {}
-\titlespacing*{\subsubsection}{0pt}{ {{- subsection_before_skip | trim -}} }{ {{- subsection_after_skip | trim -}} }
+\titlespacing*{\subsubsection}{0pt}{0pt}{0pt}
+
+\titleformat{\paragraph}[block]
+  {\normalfont\bfseries\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000}
+  {\hspace*{ {{- paragraph_indent | trim -}} }\theparagraph}
+  {0.35em}
+  {}
+\titlespacing*{\paragraph}{0pt}{0pt}{0pt}
 
 % ========== Table of contents ==========
 \usepackage{tocloft}
