@@ -60,7 +60,7 @@
 {% endif %}
 \end{center}
 
-\vspace{1.5cm}
+\vfill
 
 \noindent
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c @{}}
